@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>یکی بود، یکی نبود</title>
+<title>کریسمست مبارک</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -32,7 +32,7 @@ p[lang=es]{margin-top:6px;font-size:16px;line-height:1.45;opacity:.8}
 <script>
 /* El libro viaja cifrado. La llave va en el enlace, despues del #, y esa parte nunca llega al servidor. */
 (async () => {
-  const PESO = { z: 159956, bin: 376037 }, caja = document.querySelector('#aviso'), nivel = document.querySelector('#nivel');
+  const PESO = { z: 231454, bin: 494539 }, caja = document.querySelector('#aviso'), nivel = document.querySelector('#nivel');
   const sube = k => nivel.setAttribute('y', 29 - 26 * Math.min(1, k)), espera = ms => new Promise(r => setTimeout(r, ms));
   const di = (fa, es, alTocar) => { caja.textContent = ''; for (const [l, s] of [['fa', fa], ['es', es]]) { const p = document.createElement('p'); p.lang = l; p.dir = l === 'fa' ? 'rtl' : 'ltr'; p.textContent = s; caja.append(p); } document.body.onclick = alTocar || null; };
   const roto = () => di('یه تیکه از لینک جا مونده. همون‌جوری که برات اومده بازش کن.', 'Al enlace le falta un pedazo. Ábrelo tal como te llegó.');
