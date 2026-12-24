@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>یکی بود، یکی نبود</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#4a0b2a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="کریسمست مبارک">
+<meta property="og:description" content="بزن روش تا باز شه">
+<meta property="og:image" content="https://leonidasmv10.github.io/yeki-bud/portada.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icono.png">
+<link rel="apple-touch-icon" href="icono.png">
+<style>
+html,body{height:100%;margin:0;overflow:hidden;background:#4a0b2a;color:#f7d9c4;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;font:20px/1.7 -apple-system,"Geeza Pro",Tahoma,sans-serif;text-align:center}
+svg{width:120px;height:120px;animation:late 2.4s ease-in-out infinite}
+@keyframes late{50%{opacity:.72}}
+p{margin:20px 28px 0;max-width:22em}
+p[lang=es]{margin-top:6px;font-size:16px;line-height:1.45;opacity:.8}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="c"><rect id="nivel" y="30" width="32" height="32"/></clipPath><path id="e" d="M16 3.500l3.660 3.660h5.180v5.180L28.500 16l-3.660 3.660v5.180h-5.180L16 28.500l-3.660-3.660H7.160v-5.180L3.500 16l3.660-3.660V7.160h5.180z"/></defs><use href="#e" fill="none" stroke="#f7d9c4" stroke-width=".5" opacity=".7"/><g clip-path="url(#c)"><use href="#e" fill="#dca02c"/><circle cx="16" cy="16" r="5" fill="#1ea79b"/></g></svg>
+<div id="aviso" role="status"></div>
+<script>
+/* El libro viaja cifrado. La llave va en el enlace, despues del #, y esa parte nunca llega al servidor. */
+(async () => {
+  const PESO = { z: 159956, bin: 376037 }, caja = document.querySelector('#aviso'), nivel = document.querySelector('#nivel');
+  const sube = k => nivel.setAttribute('y', 29 - 26 * Math.min(1, k)), espera = ms => new Promise(r => setTimeout(r, ms));
+  const di = (fa, es, alTocar) => { caja.textContent = ''; for (const [l, s] of [['fa', fa], ['es', es]]) { const p = document.createElement('p'); p.lang = l; p.dir = l === 'fa' ? 'rtl' : 'ltr'; p.textContent = s; caja.append(p); } document.body.onclick = alTocar || null; };
+  const roto = () => di('یه تیکه از لینک جا مونده. همون‌جوری که برات اومده بازش کن.', 'Al enlace le falta un pedazo. Ábrelo tal como te llegó.');
+  async function trae(que) { // baja el libro y la estrella se va pintando
+    const r = await fetch('libro.' + que); if (!r.ok) throw new Error('red ' + r.status); if (!r.body || !r.body.getReader) return new Uint8Array(await r.arrayBuffer());
+    const lee = r.body.getReader(), partes = []; let n = 0; for (;;) { const q = await lee.read(); if (q.done) break; partes.push(q.value); n += q.value.length; sube(n / PESO[que]); }
+    if (n !== PESO[que]) throw new Error('incompleto'); const o = new Uint8Array(n); let i = 0; for (const p of partes) { o.set(p, i); i += p.length; } return o;
+  }
+  async function abre() {
+    di('', ''); const h = location.hash.slice(1); if (!/^[0-9a-f]{32}$/i.test(h)) return roto();
+    const llave = await crypto.subtle.importKey('raw', Uint8Array.from(h.match(/../g), x => parseInt(x, 16)), 'AES-GCM', false, ['decrypt']); let html = '', corto = 'DecompressionStream' in window;
+    for (let v = 0; v < 4 && !html; v++) {
+      let d; try { d = await trae(corto ? 'z' : 'bin'); } catch (e) { await espera(700 * (v + 1)); continue; }
+      let claro; try { claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.subarray(0, 12) }, llave, d.subarray(12)); } catch (e) { return roto(); }
+      if (!corto) html = new TextDecoder().decode(claro); else try { html = await new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); } catch (e) { corto = false; }
+    }
+    if (!html) { sube(0); return di('اتصال قطع شد. بزن روش تا دوباره امتحان کنه.', 'Se cortó la conexión. Toca para probar otra vez.', corre); }
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('guarda.js').catch(() => {});
+    document.open(); document.write(html); document.close();
+  }
+  const corre = () => abre().catch(() => { sube(0); di('اتصال قطع شد. بزن روش تا دوباره امتحان کنه.', 'Se cortó la conexión. Toca para probar otra vez.', corre); });
+  addEventListener('hashchange', () => location.reload()); corre();
+})();
+</script>
+</body>
+</html>
