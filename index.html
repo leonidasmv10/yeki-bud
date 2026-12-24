@@ -36,17 +36,17 @@ p[lang=es]{margin-top:6px;font-size:16px;line-height:1.45;opacity:.8}
   const sube = k => nivel.setAttribute('y', 29 - 26 * Math.min(1, k)), espera = ms => new Promise(r => setTimeout(r, ms));
   const di = (fa, es, alTocar) => { caja.textContent = ''; for (const [l, s] of [['fa', fa], ['es', es]]) { const p = document.createElement('p'); p.lang = l; p.dir = l === 'fa' ? 'rtl' : 'ltr'; p.textContent = s; caja.append(p); } document.body.onclick = alTocar || null; };
   const roto = () => di('یه تیکه از لینک جا مونده. همون‌جوری که برات اومده بازش کن.', 'Al enlace le falta un pedazo. Ábrelo tal como te llegó.');
-  async function trae(que) { // baja el libro y la estrella se va pintando
-    const r = await fetch('libro.' + que); if (!r.ok) throw new Error('red ' + r.status); if (!r.body || !r.body.getReader) return new Uint8Array(await r.arrayBuffer());
+  async function trae(que, v) { // baja el libro y la estrella se va pintando
+    const r = await fetch('libro.' + que + '?d6adc150', v ? { cache: 'reload' } : {}); if (!r.ok) throw new Error('red ' + r.status); if (!r.body || !r.body.getReader) return new Uint8Array(await r.arrayBuffer());
     const lee = r.body.getReader(), partes = []; let n = 0; for (;;) { const q = await lee.read(); if (q.done) break; partes.push(q.value); n += q.value.length; sube(n / PESO[que]); }
-    if (n !== PESO[que]) throw new Error('incompleto'); const o = new Uint8Array(n); let i = 0; for (const p of partes) { o.set(p, i); i += p.length; } return o;
+    const o = new Uint8Array(n); let i = 0; for (const p of partes) { o.set(p, i); i += p.length; } return o;
   }
   async function abre() {
     di('', ''); const h = location.hash.slice(1); if (!/^[0-9a-f]{32}$/i.test(h)) return roto();
     const llave = await crypto.subtle.importKey('raw', Uint8Array.from(h.match(/../g), x => parseInt(x, 16)), 'AES-GCM', false, ['decrypt']); let html = '', corto = 'DecompressionStream' in window;
     for (let v = 0; v < 4 && !html; v++) {
-      let d; try { d = await trae(corto ? 'z' : 'bin'); } catch (e) { await espera(700 * (v + 1)); continue; }
-      let claro; try { claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.subarray(0, 12) }, llave, d.subarray(12)); } catch (e) { return roto(); }
+      const que = corto ? 'z' : 'bin'; let d; try { d = await trae(que, v); } catch (e) { await espera(700 * (v + 1)); continue; }
+      let claro; try { claro = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: d.subarray(0, 12) }, llave, d.subarray(12)); } catch (e) { if (d.length === PESO[que]) return roto(); await espera(700 * (v + 1)); continue; } // si no mide lo que debe, llego a medias: se pide otra vez
       if (!corto) html = new TextDecoder().decode(claro); else try { html = await new Response(new Blob([claro]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); } catch (e) { corto = false; }
     }
     if (!html) { sube(0); return di('اتصال قطع شد. بزن روش تا دوباره امتحان کنه.', 'Se cortó la conexión. Toca para probar otra vez.', corre); }
